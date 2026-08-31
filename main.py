@@ -82,6 +82,18 @@ async def main():
     if final_scene_paths:
         # CHANGED: Now using the transition function instead of simple concat
         composer.concatenate_with_transitions(final_scene_paths)
+        final_path = os.path.join(os.getcwd(), "assets", "final", "final_short.mp4")
+
+        # 6. SUBTITLES — burn word-by-word captions into the final video
+        if os.path.exists(final_path):
+            try:
+                from modules.captions import burn_subtitles
+                captioned = burn_subtitles(final_path, keep_original=False)
+                print(f"🎬 FINAL OUTPUT: {captioned}")
+            except Exception as e:
+                print(f"⚠️  Subtitle pass failed, keeping uncaptioned video: {e}")
+                print(f"🎬 FINAL OUTPUT: {final_path}")
+
         clean_cache()
     else:
         print("❌ Failed to generate any scenes.")

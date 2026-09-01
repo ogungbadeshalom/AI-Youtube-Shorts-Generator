@@ -30,40 +30,41 @@ class ContentBrain:
         """
         print(f"📝 Writing script for: {topic}...")
         prompt = f"""
-    You are the lead scriptwriter for a high-retention "Edutainment" YouTube Shorts channel.
+    You are the lead scriptwriter for a high-retention "Dark History / Hidden History" YouTube Shorts channel.
     Topic: {topic}
 
     ### GOAL:
-    Create a script where every sentence has a "Visual Switch". 
-    To keep retention high, we need TWO different stock videos for every single scene.
+    Create a short documentary script with cold open hooks and a curiosity/open-loop structure.
+    Every sentence must have a "Visual Switch" — we need TWO different stock videos per scene (A/B split).
 
     ### 1. SCRIPT REQUIREMENTS (The Voiceover):
-    - **Perspective:** Strictly **3rd Person** ("Scientists found...", "The ocean hides...").
-    - **Tone:** Engaging, fast-paced, logical. No fluff.
-    - **Structure:** 8-9 Scenes total.
-    - **Flow:** Hook -> Context -> Mechanism (How it works) -> Twist -> Outro.
+    - **Perspective:** Strictly **3rd Person** ("In 1944...", "The city was never meant to survive.", "Historians still argue about...").
+    - **Tone:** Cinematic, mysterious, weighted. Like a History Documentary but faster. Use power words but no fluff.
+    - **Structure:** 8-9 Scenes.
+    - **Flow (retention-optimized):** HOOK (pattern interrupt, first 2s) -> OPEN LOOP (mystery/question to answer) -> ESCALATE (stakes/scale) -> PAYOFF (satisfying reveal) -> haunting OUTRO.
+    - Do NOT just state facts. Create tension and a reveal.
 
     ### 2. VISUAL REQUIREMENTS (Dual Visuals):
     - For EVERY scene, provide TWO distinct search terms:
       - **visual_1:** Matches the *start* of the sentence.
-      - **visual_2:** Matches the *end* of the sentence or provides a reaction/context.
-    - **Strictly Literal:** If the text is "The economy crashed," do NOT search "sad man". Search "Stock market red chart".
+      - **visual_2:** Matches the *end* of the sentence or reaction/context.
+    - **Strictly Literal, broad nouns for stock footage:** use "ancient ruins," "old war footage," "abandoned city," "dark forest fog," "old photograph archive," "candle light," "storm clouds."
 
     ### OUTPUT FORMAT (Strict JSON):
     [
         {{
             "id": 1,
-            "text": "In 1995, fourteen wolves were released into Yellowstone Park, and they changed the rivers.",
-            "visual_1": "wolves running snow aerial",
-            "visual_2": "river flowing forest drone",
-            "mood": "intriguing" 
+            "text": "In 1944, an entire city simply vanished from the maps. No invasion. No fire. No warning.",
+            "visual_1": "old map world war archive",
+            "visual_2": "abandoned city ruins fog",
+            "mood": "ominous"
         }},
         {{
             "id": 2,
-            "text": "It sounds impossible, but the biology is actually simple math.",
-            "visual_1": "person shocked looking at camera",
-            "visual_2": "blackboard math equations chalk",
-            "mood": "educational"
+            "text": "And historians still don't agree on why the records were erased.",
+            "visual_1": "archives documents boxes",
+            "visual_2": "person silhouette thinking dark",
+            "mood": "mysterious"
         }}
     ]
     """

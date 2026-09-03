@@ -4,8 +4,9 @@ import edge_tts
 from mutagen.mp3 import MP3
 
 class AudioEngine:
-    def __init__(self, voice="en-US-AvaNeural"):
-        self.voice = voice
+    def __init__(self, voice=None):
+        # voice from env VOICE, else default female
+        self.voice = voice or os.getenv("VOICE", "en-US-AvaNeural")
         self.output_dir = os.path.join(os.getcwd(), "assets", "audio_clips")
         os.makedirs(self.output_dir, exist_ok=True)
 

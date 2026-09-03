@@ -2,6 +2,11 @@ import os
 import random
 import ffmpeg
 
+# Render resolution — env-overridable so heavy boxes can render lighter.
+# Default 1080x1920 (Short HD). Cron sets VID_W=720 VID_H=1280 to save RAM.
+VID_W = int(os.getenv("VID_W", "1080"))
+VID_H = int(os.getenv("VID_H", "1920"))
+
 class Composer:
     def __init__(self):
         self.temp_dir = os.path.join(os.getcwd(), "assets", "temp")
@@ -51,8 +56,8 @@ class Composer:
                     # ---------------------------------------------------------
                     # 📏 RESIZE & CENTER
                     # ---------------------------------------------------------
-                    .filter('scale', 1080, 1920, force_original_aspect_ratio='increase')
-                    .filter('crop', 1080, 1920)
+                    .filter('scale', VID_W, VID_H, force_original_aspect_ratio='increase')
+                    .filter('crop', VID_W, VID_H)
                     .filter('fps', fps=30, round='up')
                 )
             else:
@@ -67,7 +72,7 @@ class Composer:
                     ffmpeg.input(path_a, stream_loop=-1)
                     .trim(duration=duration_a)
                     .setpts('PTS-STARTPTS')
-                    .filter('scale', 1080, 1920).filter('crop', 1080, 1920)
+                    .filter('scale', VID_W, VID_H).filter('crop', VID_W, VID_H)
                     .filter('fps', fps=30, round='up')
                 )
 
@@ -75,7 +80,7 @@ class Composer:
                     ffmpeg.input(path_b, stream_loop=-1)
                     .trim(duration=duration_b)
                     .setpts('PTS-STARTPTS')
-                    .filter('scale', 1080, 1920).filter('crop', 1080, 1920)
+                    .filter('scale', VID_W, VID_H).filter('crop', VID_W, VID_H)
                     .filter('fps', fps=30, round='up')
                 )
 

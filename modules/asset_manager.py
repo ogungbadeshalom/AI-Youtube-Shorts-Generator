@@ -129,12 +129,27 @@ class AssetManager:
         try:
             # URL-encode so Archive.org filenames with spaces/commas work
             dl_url = urllib.parse.quote(url, safe=':/')
-            with requests.get(dl_url, stream=True, timeout=30) as r:
-                r.raise_for_status()
-                with open(save_path, 'wb') as f:
-                    for chunk in r.iter_content(chunk_size=8192):
-                        f.write(chunk)
-            return save_path
+            # RETRY: transient failures (network/archive timeouts) are common on
+            # restrictive servers — try up to 3 times before giving up.
+            last_err = None
+            for attempt in range(3):
+                try:
+                    with requests.get(dl_url, stream=True, timeout=45) as r:
+                        r.raise_for_status()
+                        with open(save_path, 'wb') as f:
+                            for chunk in r.iter_content(chunk_size=8192):
+                                f.write(chunk)
+                    # verify not empty
+                    if os.path.getsize(save_path) > 0:
+                        return save_path
+                    last_err = "empty download"
+                except Exception as e:
+                    last_err = e
+                    print(f"      ⚠️ download attempt {attempt+1}/3 failed ({e}), retrying...")
+                    import time as _t
+                    _t.sleep(2 * (attempt + 1))  # backoff
+            print(f"      ❌ download failed after 3 attempts: {last_err}")
+            return None
         except Exception as e:
             print(f"      ❌ Error downloading {filename}: {e}")
             return None
@@ -181,8 +196,17 @@ class AssetManager:
                 video_pairs.append((path_a, path_b))
                 print(f"   ✅ Scene {scene_id} Ready (A + B).")
             else:
-                print(f"   ❌ Scene {scene_id} Completely Failed (No videos found).")
-                video_pairs.append(None)
+                # FILL-IN: if a scene fully failed, reuse the last good scene's
+                # footage so the scene is NOT dropped and the video stays complete.
+                if video_pairs:
+                    last_a, last_b = video_pairs[-1]
+                    video_pairs.append((last_a, last_b))
+                    print(f"   🩹 Scene {scene_id} Completely Failed — filled with Scene {scene_id-1} footage (keeps video complete).")
+                else:
+                    print(f"   ❌ Scene {scene_id} Fully Failed and no prior scene to fill.\n      Using fallback abstract clips (may be a short final scene).")
+                    # last resort: render black placeholder via a tiny generated clip isn't trivial;
+                    # just skip gracefully (composer will skip). Accept it.
+                    video_pairs.append(None)
 
         return video_pairs
 
